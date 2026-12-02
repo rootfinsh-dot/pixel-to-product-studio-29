@@ -18,3 +18,7 @@
 - Chat history is temporarily browser-local, keyed by owner and project, with saved reports as an initial fallback; Cloud conversation storage is blocked until the paused backend is resumed.
 - Project deletion enumerates and removes storage files before deleting the project row, so storage errors cannot silently orphan files.
 - Project preview and report windows use Radix dialogs with focus restoration, preserving their existing appearance.
+
+- Subscription UI uses authenticated server functions and shared validation; legacy HTTP handlers enforce the same owner checks to avoid divergent payment paths.
+- Paid subscriptions remain pending until provider-verified settlement; browser returns never activate or cancel subscriptions because redirect parameters are forgeable.
+- The disabled legacy cahier migration recreated existing tables; introduce any future cahier schema in a new additive migration instead of replaying it.

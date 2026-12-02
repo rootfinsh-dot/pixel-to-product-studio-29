@@ -1,10 +1,14 @@
+import { createFileRoute } from "@tanstack/react-router";
 import { SubscriptionManager } from "@/components/subscriptions/SubscriptionManager";
 
-export default function SubscriptionPage() {
-  return (
-    <div className="max-w-4xl mx-auto py-8">
-      <h1 className="text-2xl font-bold mb-6">Abonnements</h1>
-      <SubscriptionManager />
-    </div>
-  );
-}
+export const Route = createFileRoute("/_authenticated/subscriptions")({
+  head: () => ({ meta: [
+    { title: "Mes abonnements — BATI DOC AI" },
+    { name: "description", content: "Gestion des abonnements BATI DOC AI." },
+    { property: "og:title", content: "Mes abonnements — BATI DOC AI" },
+    { property: "og:description", content: "Gestion des abonnements BATI DOC AI." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: SubscriptionManager,
+});

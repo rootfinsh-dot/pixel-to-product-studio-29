@@ -1,4 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { subscribe } from "@/lib/subscriptions.functions";
+import { subscriptionInput } from "@/lib/subscription-payment";
+import { supabase } from "@/integrations/supabase/client";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -78,9 +82,14 @@ interface Window {
 }
 
 export const Route = createFileRoute("/pricing")({
+  component: PricingPage,
   head: () => ({
-    title: "Tarifs et Abonnements — BATI DOC AI",
     meta: [
+      { title: "Tarifs et Abonnements — BATI DOC AI" },
+      { property: "og:title", content: "Tarifs et Abonnements — BATI DOC AI" },
+      { property: "og:description", content: "Abonnements BATI DOC AI et options de paiement." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
         content: "Choisissez votre abonnement et payez par PayPal ou RodotPay.",
@@ -94,90 +103,37 @@ export function PricingPage() {
   const [paymentProvider, setPaymentProvider] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const subscribeFn = useServerFn(subscribe);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const handleSubscribe = async (plan: string, provider: string) => {
     setLoading(true);
+    setError(null);
+    setMessage(null);
     try {
-      const res = await fetch("/api/subscriptions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, paymentProvider: provider }),
-      });
-      const data = await res.json();
-
-      if (!res.ok) {
-        alert(data.error || "Erreur lors de la création de l'abonnement");
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        setError("Connectez-vous pour choisir votre abonnement.");
         return;
       }
-
-      // Rediriger vers le paiement selon le provider
-      if (provider === "paypal") {
-        // PayPal Standard (legacy) - redirection vers l'email du business
-        const paypalEmail = "dabalarbi@gmail.com";
-        const params = new URLSearchParams();
-        params.append("cmd", "_xclick");
-        params.append("business", paypalEmail);
-        params.append("item_name", `Abonnement ${plan}`);
-        params.append("currency_code", "EUR");
-        params.append("amount", plan === "free" ? "0" : String(getPlanAmount(plan)));
-        params.append("no_shipping", "1");
-        params.append("no_note", "1");
-        params.append(
-          "return",
-          `${window.location.origin}/api/subscriptions/success?subscriptionId=${data.subscription.id}`,
-        );
-        params.append("cancel_return", `${window.location.origin}/pricing?error=payment_cancelled`);
-        window.open(`https://www.paypal.com/cgi-bin/webscr?${params.toString()}`, "_blank");
+      const data = await subscribeFn({ data: subscriptionInput.parse({ plan, paymentProvider: provider }) });
+      if (data.error || !data.result) {
+        setError(data.error ?? "Impossible de créer l’abonnement.");
+      } else if (data.result.checkoutUrl) {
+        window.location.assign(data.result.checkoutUrl);
       } else {
-        // RedotPay
-        try {
-          const response = await fetch("https://api.redotpay.com/v1/checkout", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${REDOTPAY_CONFIG.uid}`,
-            },
-            body: JSON.stringify({
-              plan: plan,
-              amount: getPlanAmount(plan),
-              currency: "USD",
-              success_url: `${window.location.origin}/api/subscriptions/success?subscriptionId=${data.subscription.id}`,
-              cancel_url: `${window.location.origin}/pricing?error=payment_cancelled`,
-              metadata: {
-                subscription_id: data.subscription.id,
-                user_id: "current-user-id",
-                provider: "redotpay",
-              },
-            }),
-          });
-          const checkoutData = await response.json();
-          if (checkoutData.checkout_url) {
-            window.open(checkoutData.checkout_url, "_blank");
-          }
-        } catch (error) {
-          console.error("RedotPay error:", error);
-          alert("Erreur lors de la connexion à RodotPay");
-        }
+        setMessage("Votre abonnement gratuit est actif.");
       }
-    } catch (error) {
-      console.error("Failed to create subscription:", error);
-      alert("Erreur lors de la création de l'abonnement");
+    } catch {
+      setError("Impossible de créer l’abonnement. Vérifiez votre connexion et réessayez.");
     } finally {
       setLoading(false);
     }
   };
 
-  function getPlanAmount(plan: string): number {
-    const prices: Record<string, number> = {
-      free: 0,
-      basic: 999,
-      pro: 2499,
-      enterprise: 4999,
-    };
-    return prices[plan] || 0;
-  }
-
   return (
-    <div className="max-w-5xl mx-auto py-8 space-y-8">
+    <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+      <Button asChild variant="outline"><Link to="/projects">Mes projets</Link></Button>
       <div className="text-center">
         <h1 className="text-3xl font-bold tracking-tight">Choisissez votre abonnement</h1>
         <p className="text-muted-foreground mt-2">
@@ -199,7 +155,7 @@ export function PricingPage() {
               <div className="flex items-center justify-between">
                 <span className="font-semibold">{plan.name}</span>
                 <Badge variant={selectedPlan === plan.id ? "default" : "secondary"}>
-                  {plan.price === 0 ? "Gratuit" : `$${plan.price}`}
+                  {plan.price === 0 ? "Gratuit" : `${plan.price.toFixed(2)} €`}
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground mt-1">{plan.description}</p>
@@ -215,7 +171,7 @@ export function PricingPage() {
             <CardTitle>Choisissez votre méthode de paiement</CardTitle>
             <CardDescription>
               {selectedPlan === "free"
-                ? "L'abonnement gratuit est maintenant actif."
+                ? "Activez votre abonnement gratuit."
                 : "Choisissez comment vous souhaitez payer pour ce plan."}
             </CardDescription>
           </CardHeader>
@@ -251,6 +207,13 @@ export function PricingPage() {
         </Card>
       )}
 
+      {error && <div role="alert" className="text-destructive">{error} <Button asChild variant="link"><Link to="/auth">Connexion</Link></Button></div>}
+      {message && <p role="status">{message}</p>}
+      {selectedPlan && (selectedPlan === "free" || paymentProvider) && (
+        <Button disabled={loading} onClick={() => handleSubscribe(selectedPlan, paymentProvider ?? "paypal")}>
+          {loading ? "Traitement…" : selectedPlan === "free" ? "Activer gratuitement" : "Continuer vers le paiement"}
+        </Button>
+      )}
       {/* Zone pour le bouton PayPal */}
       {paymentProvider === "paypal" && selectedPlan && (
         <Card>
@@ -294,7 +257,7 @@ export function PricingPage() {
               <div className="p-4 border rounded space-y-2">
                 <p className="font-medium">💳 RodotPay</p>
                 <p className="text-sm text-muted-foreground">
-                  Vous serez redirigé vers RodotPay pour finaliser le paiement.
+                  Le paiement automatique RedotPay n’est pas encore configuré.
                 </p>
                 <div className="bg-muted p-3 rounded text-xs">
                   <p>

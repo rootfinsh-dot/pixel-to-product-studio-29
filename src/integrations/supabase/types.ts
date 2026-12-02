@@ -14,6 +14,67 @@ export type Database = {
   }
   public: {
     Tables: {
+      cahiers_decharges: {
+        Row: {
+          analysis_status: string | null
+          constraints: string | null
+          created_at: string
+          deliverables: string | null
+          functional_requirements: string | null
+          general_information: string | null
+          id: string
+          objectives: string | null
+          project_id: string
+          scope: string | null
+          source_document_id: string | null
+          summary: string | null
+          technical_requirements: string | null
+          timeline: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          analysis_status?: string | null
+          constraints?: string | null
+          created_at?: string
+          deliverables?: string | null
+          functional_requirements?: string | null
+          general_information?: string | null
+          id?: string
+          objectives?: string | null
+          project_id: string
+          scope?: string | null
+          source_document_id?: string | null
+          summary?: string | null
+          technical_requirements?: string | null
+          timeline?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          analysis_status?: string | null
+          constraints?: string | null
+          created_at?: string
+          deliverables?: string | null
+          functional_requirements?: string | null
+          general_information?: string | null
+          id?: string
+          objectives?: string | null
+          project_id?: string
+          scope?: string | null
+          source_document_id?: string | null
+          summary?: string | null
+          technical_requirements?: string | null
+          timeline?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       documents: {
         Row: {
           created_at: string
@@ -128,6 +189,46 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      subscriptions: {
+        Row: {
+          created_at: string
+          ends_at: string
+          id: string
+          payment_id: string | null
+          payment_provider: string
+          plan: string
+          status: string
+          trial_ends_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ends_at?: string
+          id?: string
+          payment_id?: string | null
+          payment_provider?: string
+          plan?: string
+          status?: string
+          trial_ends_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          id?: string
+          payment_id?: string | null
+          payment_provider?: string
+          plan?: string
+          status?: string
+          trial_ends_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {

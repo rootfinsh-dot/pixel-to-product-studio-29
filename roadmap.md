@@ -11,3 +11,7 @@
 - [ ] Rendre les aperçus, rapports et dépôt accessibles au clavier.
 - [ ] Conserver les conversations par projet dans Lovable Cloud.
 - [ ] Corriger la dépendance PDF signalée vulnérable et vérifier les parcours.
+
+- [x] Rétablir Tarifs et le lien depuis les projets, créer et protéger les abonnements, configurer les comptes de paiement.
+- [ ] Vérification automatique PayPal : attente d’une intégration fournisseur authentifiée avant activation des abonnements payants.
+- [ ] Paiement automatique RedotPay : attente de véritables identifiants marchands et d’une API documentée (l’UID seul ne suffit pas).

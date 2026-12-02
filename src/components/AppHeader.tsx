@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { HardHat, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -20,6 +21,7 @@ export function AppHeader({ children }: { children?: ReactNode }) {
       </Link>
       <div className="ml-auto flex items-center gap-2">
         {children}
+        <Button asChild variant="outline" size="sm"><Link to="/pricing">Tarifs / Abonnements</Link></Button>
         <button
           onClick={async () => {
             await supabase.auth.signOut();
