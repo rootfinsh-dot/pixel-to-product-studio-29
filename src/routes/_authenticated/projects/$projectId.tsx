@@ -40,6 +40,7 @@ import { historyKey, readHistory, type ChatMessage } from "@/lib/chat-history";
 import { ProjectDialog } from "@/components/ProjectDialog";
 import { Button } from "@/components/ui/button";
 import { CahierDeCharges } from "@/components/cahier-decharges/CahierDeCharges";
+import { CreateCahierDeCharges } from "@/components/cahier-decharges/CreateCahierDeCharges";
 
 export const Route = createFileRoute("/_authenticated/projects/$projectId")({
   head: () => ({
@@ -141,7 +142,7 @@ function ProjectPage() {
   const [preview, setPreview] = useState<{ doc: Doc; url?: string } | null>(null);
   const [viewReport, setViewReport] = useState<Report | null>(null);
   const [drag, setDrag] = useState(false);
-  const [tab, setTab] = useState<"chat" | "reports" | "cahier-decharges">("chat");
+  const [tab, setTab] = useState<"chat" | "reports" | "cahier-decharges" | "create-cahier">("chat");
   const [messages, setMessages] = useState<Msg[]>([]);
   const [historyStorageKey, setHistoryStorageKey] = useState<string | null>(null);
   const [historyReady, setHistoryReady] = useState(false);
@@ -488,6 +489,13 @@ function ProjectPage() {
             <FolderOpen className="h-3.5 w-3.5" />
             Cahier de charges
           </button>
+          <button
+            onClick={() => setTab("create-cahier")}
+            className={`inline-flex items-center gap-1 rounded px-2.5 py-1 ${tab === "create-cahier" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Nouveau
+          </button>
         </div>
       </div>
 
@@ -681,8 +689,8 @@ function ProjectPage() {
               ))}
             </div>
           </main>
-        ) : tab === "cahier-decharges" ? (
-          <CahierDeCharges />
+        ) : tab === "create-cahier" ? (
+          <CreateCahierDeCharges projectId={projectId} projectName={projectName} />
         ) : (
           <main className="flex min-h-0 flex-1 flex-col">
             <div className="min-h-0 flex-1 overflow-y-auto">
