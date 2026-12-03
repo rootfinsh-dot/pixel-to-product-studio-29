@@ -23,6 +23,7 @@ import {
   FileBarChart,
   MessageSquare,
   FolderOpen,
+  Plus,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppHeader } from "@/components/AppHeader";
