@@ -16,24 +16,24 @@
 
 ### Color Palette
 
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#64748B` | `--color-primary` |
-| On Primary | `#FFFFFF` | `--color-on-primary` |
-| Secondary | `#94A3B8` | `--color-secondary` |
-| On Secondary | `#0F172A` | `--color-on-secondary` |
-| Accent/CTA | `#EA580C` | `--color-accent` |
-| On Accent/CTA | `#000000` | `--color-on-accent` |
-| Background | `#F8FAFC` | `--color-background` |
-| Foreground | `#334155` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#334155` | `--color-card-foreground` |
-| Muted | `#EBF0F5` | `--color-muted` |
+| Role             | Hex       | CSS Variable               |
+| ---------------- | --------- | -------------------------- |
+| Primary          | `#64748B` | `--color-primary`          |
+| On Primary       | `#FFFFFF` | `--color-on-primary`       |
+| Secondary        | `#94A3B8` | `--color-secondary`        |
+| On Secondary     | `#0F172A` | `--color-on-secondary`     |
+| Accent/CTA       | `#EA580C` | `--color-accent`           |
+| On Accent/CTA    | `#000000` | `--color-on-accent`        |
+| Background       | `#F8FAFC` | `--color-background`       |
+| Foreground       | `#334155` | `--color-foreground`       |
+| Card             | `#FFFFFF` | `--color-card`             |
+| Card Foreground  | `#334155` | `--color-card-foreground`  |
+| Muted            | `#EBF0F5` | `--color-muted`            |
 | Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#E2E8F0` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#64748B` | `--color-ring` |
+| Border           | `#E2E8F0` | `--color-border`           |
+| Destructive      | `#DC2626` | `--color-destructive`      |
+| On Destructive   | `#FFFFFF` | `--color-on-destructive`   |
+| Ring             | `#64748B` | `--color-ring`             |
 
 **Color Notes:** Industrial grey + safety orange [Accent adjusted from #F97316]
 
@@ -47,8 +47,9 @@
 - **Google Fonts:** [Poppins + Open Sans](https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@300;400;500;600;700)
 
 **CSS Import:**
+
 ```css
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@300;400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@300;400;500;600;700&display=swap");
 ```
 
 ### Spacing & Shadows (Tailwind v4)
@@ -70,34 +71,35 @@ The project defines no custom `--space-*` / `--shadow-*` tokens — keep Tailwin
 
 ### Buttons (Tailwind)
 
-| Role | Classes (Tailwind v4) |
-|------|------------------------|
-| Primary | `btn bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] rounded-md px-4 py-2 font-semibold transition` |
-| Secondary | `btn border border-border bg-background hover:bg-muted text-foreground rounded-md px-4 py-2 font-semibold transition` |
+| Role      | Classes (Tailwind v4)                                                                                                                               |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Primary   | `btn bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80 active:scale-[0.98] rounded-md px-4 py-2 font-semibold transition` |
+| Secondary | `btn border border-border bg-background hover:bg-muted text-foreground rounded-md px-4 py-2 font-semibold transition`                               |
 
 Notes: `btn` = `inline-flex items-center justify-center gap-2 font-semibold rounded-md transition active:cursor-pointer`. Colors come from `@theme` (`bg-primary`, `text-primary-foreground`, `border-border`, `hover:bg-primary/90`, `active:bg-primary/80`) — never hardcoded hex.
 
 ### Cards (Tailwind)
 
-| Role | Classes |
-|------|---------|
-| Card | `card bg-card text-foreground border border-border rounded-xl p-4 shadow-sm` |
-| Card hover | add `hover:shadow-lg hover:-translate-y-0.5` |
+| Role       | Classes                                                                      |
+| ---------- | ---------------------------------------------------------------------------- |
+| Card       | `card bg-card text-foreground border border-border rounded-xl p-4 shadow-sm` |
+| Card hover | add `hover:shadow-lg hover:-translate-y-0.5`                                 |
 
 ### Inputs (Tailwind)
 
-| Role | Classes |
-|------|---------|
+| Role  | Classes                                                                                                                                                                                                                                  |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Input | `input w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none` |
 
 ### Modals (Tailwind)
 
-| Role | Classes |
-|------|---------|
-| Overlay | `modal-backdrop/60 fixed inset-0 bg-black` |
-| Dialog | `modal fixed inset-0 my-8 mx-auto max-w-lg rounded-2xl bg-card p-6 shadow-xl` |
+| Role    | Classes                                                                       |
+| ------- | ----------------------------------------------------------------------------- |
+| Overlay | `modal-backdrop/60 fixed inset-0 bg-black`                                    |
+| Dialog  | `modal fixed inset-0 my-8 mx-auto max-w-lg rounded-2xl bg-card p-6 shadow-xl` |
 
 Notes:
+
 - `modal-backdrop` / `modal` are examples; replace with your app's prefix (`dialog`, `sheet`, …) and keep the real semantics (`dialog` role, `aria-modal`).
 - The Master's CSS snippets (`.btn-primary`, `.card`, `.input`, `.modal-overlay`) are removed: they hardcoded colors and shadows that the project resolves through `@theme` in `src/styles.css` (all values `oklch`).
 

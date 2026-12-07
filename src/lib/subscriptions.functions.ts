@@ -9,8 +9,14 @@ export const subscribe = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { createSubscription } = await import("./subscriptions.server");
     try {
-      return { result: await createSubscription(data, context.userId, new URL(getRequest().url).origin), error: null };
+      return {
+        result: await createSubscription(data, context.userId, new URL(getRequest().url).origin),
+        error: null,
+      };
     } catch (error) {
-      return { result: null, error: error instanceof Error ? error.message : "Impossible de créer l’abonnement." };
+      return {
+        result: null,
+        error: error instanceof Error ? error.message : "Impossible de créer l’abonnement.",
+      };
     }
   });

@@ -19,6 +19,7 @@ import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiSubscriptionsRouteRouteImport } from './routes/api/subscriptions/route'
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects/index'
 import { Route as AuthenticatedProjectsProjectIdRouteImport } from './routes/_authenticated/projects/$projectId'
+import { Route as AuthenticatedProjectsCahierDechargesRouteImport } from './routes/_authenticated/projects/cahier-decharges'
 import { Route as ApiCahierDechargesSaveRouteRouteImport } from './routes/api/cahier-decharges/save/route'
 import { Route as ApiSubscriptionsCancelRouteRouteImport } from './routes/api/subscriptions/cancel/route'
 import { Route as ApiSubscriptionsChar91idChar93RouteRouteImport } from './routes/api/subscriptions/[id]/route'
@@ -78,6 +79,12 @@ const AuthenticatedProjectsProjectIdRoute =
     path: '/projects/$projectId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedProjectsCahierDechargesRoute =
+  AuthenticatedProjectsCahierDechargesRouteImport.update({
+    id: '/projects/cahier-decharges',
+    path: '/projects/cahier-decharges',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiCahierDechargesSaveRouteRoute =
   ApiCahierDechargesSaveRouteRouteImport.update({
     id: '/save',
@@ -128,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/api/subscriptions/me': typeof ApiSubscriptionsMeRouteRoute
   '/api/subscriptions/success': typeof ApiSubscriptionsSuccessRouteRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRouteWithChildren
+  '/projects/cahier-decharges': typeof AuthenticatedProjectsCahierDechargesRoute
   '/projects/': typeof AuthenticatedProjectsIndexRoute
   '/projects/$projectId/cahier-decharges': typeof AuthenticatedProjectsProjectIdCahierDechargesRoute
 }
@@ -145,6 +153,7 @@ export interface FileRoutesByTo {
   '/api/subscriptions/me': typeof ApiSubscriptionsMeRouteRoute
   '/api/subscriptions/success': typeof ApiSubscriptionsSuccessRouteRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRouteWithChildren
+  '/projects/cahier-decharges': typeof AuthenticatedProjectsCahierDechargesRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
   '/projects/$projectId/cahier-decharges': typeof AuthenticatedProjectsProjectIdCahierDechargesRoute
 }
@@ -164,6 +173,7 @@ export interface FileRoutesById {
   '/api/subscriptions/me': typeof ApiSubscriptionsMeRouteRoute
   '/api/subscriptions/success': typeof ApiSubscriptionsSuccessRouteRoute
   '/_authenticated/projects/$projectId': typeof AuthenticatedProjectsProjectIdRouteWithChildren
+  '/_authenticated/projects/cahier-decharges': typeof AuthenticatedProjectsCahierDechargesRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
   '/_authenticated/projects/$projectId/cahier-decharges': typeof AuthenticatedProjectsProjectIdCahierDechargesRoute
 }
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/api/subscriptions/me'
     | '/api/subscriptions/success'
     | '/projects/$projectId'
+    | '/projects/cahier-decharges'
     | '/projects/'
     | '/projects/$projectId/cahier-decharges'
   fileRoutesByTo: FileRoutesByTo
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/api/subscriptions/me'
     | '/api/subscriptions/success'
     | '/projects/$projectId'
+    | '/projects/cahier-decharges'
     | '/projects'
     | '/projects/$projectId/cahier-decharges'
   id:
@@ -218,6 +230,7 @@ export interface FileRouteTypes {
     | '/api/subscriptions/me'
     | '/api/subscriptions/success'
     | '/_authenticated/projects/$projectId'
+    | '/_authenticated/projects/cahier-decharges'
     | '/_authenticated/projects/'
     | '/_authenticated/projects/$projectId/cahier-decharges'
   fileRoutesById: FileRoutesById
@@ -304,6 +317,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProjectsProjectIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/projects/cahier-decharges': {
+      id: '/_authenticated/projects/cahier-decharges'
+      path: '/projects/cahier-decharges'
+      fullPath: '/projects/cahier-decharges'
+      preLoaderRoute: typeof AuthenticatedProjectsCahierDechargesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/cahier-decharges/save': {
       id: '/api/cahier-decharges/save'
       path: '/save'
@@ -367,6 +387,7 @@ const AuthenticatedProjectsProjectIdRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedSubscriptionsRoute: typeof AuthenticatedSubscriptionsRoute
   AuthenticatedProjectsProjectIdRoute: typeof AuthenticatedProjectsProjectIdRouteWithChildren
+  AuthenticatedProjectsCahierDechargesRoute: typeof AuthenticatedProjectsCahierDechargesRoute
   AuthenticatedProjectsIndexRoute: typeof AuthenticatedProjectsIndexRoute
 }
 
@@ -374,6 +395,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSubscriptionsRoute: AuthenticatedSubscriptionsRoute,
   AuthenticatedProjectsProjectIdRoute:
     AuthenticatedProjectsProjectIdRouteWithChildren,
+  AuthenticatedProjectsCahierDechargesRoute:
+    AuthenticatedProjectsCahierDechargesRoute,
   AuthenticatedProjectsIndexRoute: AuthenticatedProjectsIndexRoute,
 }
 

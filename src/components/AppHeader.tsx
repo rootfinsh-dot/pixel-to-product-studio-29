@@ -14,7 +14,10 @@ export function AppHeader({ children }: { children?: ReactNode }) {
         </div>
         <div className="leading-tight">
           <div className="font-display text-lg font-bold tracking-tight text-white flex items-center gap-2">
-            Pixel to Product <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">v29 Pro</span>
+            Pixel to Product{" "}
+            <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">
+              v29 Pro
+            </span>
           </div>
           <div className="text-xs tracking-wider text-slate-400 font-medium">
             Studio d'IA & Génération de Produits
@@ -23,8 +26,15 @@ export function AppHeader({ children }: { children?: ReactNode }) {
       </Link>
       <div className="ml-auto flex items-center gap-3">
         {children}
-        <Button asChild variant="default" size="sm" className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/20 rounded-xl font-medium transition-all duration-300">
-          <Link to="/pricing"><Layers className="w-4 h-4 mr-1.5" /> Tarifs & Abonnements</Link>
+        <Button
+          asChild
+          variant="default"
+          size="sm"
+          className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/20 rounded-xl font-medium transition-all duration-300"
+        >
+          <Link to="/pricing">
+            <Layers className="w-4 h-4 mr-1.5" /> Tarifs & Abonnements
+          </Link>
         </Button>
         <button
           onClick={async () => {

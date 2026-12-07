@@ -108,7 +108,7 @@ export function CreateCahierDeCharges({
         throw new Error(j.error || `Erreur ${res.status}`);
       }
 
-      const data = await res.json() as AnalysisResult;
+      const data = (await res.json()) as AnalysisResult;
       setGenerating(false);
       setSuccess("Cahier des charges généré avec succès !");
 
@@ -188,12 +188,7 @@ export function CreateCahierDeCharges({
                 </div>
               </div>
             ) : (
-              <Button
-                variant="primary"
-                size="lg"
-                onClick={generateCahier}
-                disabled={loading}
-              >
+              <Button variant="primary" size="lg" onClick={generateCahier} disabled={loading}>
                 <Save className="h-4 w-4 mr-2" />
                 Générer le Cahier des Charges IA
               </Button>

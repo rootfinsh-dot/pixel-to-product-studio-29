@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Sparkles, FileText } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-export const Route = createFileRoute("/_authenticated/projects/$projectId/cahier-decharges")({
+export const Route = createFileRoute("/_authenticated/projects/cahier-decharges")({
   component: CahierDeChargesRoute,
 });
 
@@ -24,17 +24,24 @@ function CahierDeChargesRoute() {
             Cahier des Charges & Normes BTP
           </h1>
           <p className="text-slate-400 text-sm mt-1">
-            Générez intelligemment votre cahier des charges à partir de vos données ou analysez vos documents existants.
+            Générez intelligemment votre cahier des charges à partir de vos données ou analysez vos
+            documents existants.
           </p>
         </div>
       </div>
 
       <Tabs defaultValue="generator" className="space-y-6">
         <TabsList className="bg-slate-900/80 border border-white/10 p-1.5 rounded-xl">
-          <TabsTrigger value="generator" className="rounded-lg data-[state=active]:bg-indigo-600 data-[state=active]:text-white">
+          <TabsTrigger
+            value="generator"
+            className="rounded-lg data-[state=active]:bg-indigo-600 data-[state=active]:text-white"
+          >
             <Sparkles className="w-4 h-4 mr-2" /> Générateur Intelligent
           </TabsTrigger>
-          <TabsTrigger value="analyzer" className="rounded-lg data-[state=active]:bg-indigo-600 data-[state=active]:text-white">
+          <TabsTrigger
+            value="analyzer"
+            className="rounded-lg data-[state=active]:bg-indigo-600 data-[state=active]:text-white"
+          >
             <FileText className="w-4 h-4 mr-2" /> Analyseur de Fichiers
           </TabsTrigger>
         </TabsList>

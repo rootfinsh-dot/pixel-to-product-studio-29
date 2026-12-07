@@ -111,12 +111,16 @@ export function PricingPage() {
     setError(null);
     setMessage(null);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) {
         setError("Connectez-vous pour choisir votre abonnement.");
         return;
       }
-      const data = await subscribeFn({ data: subscriptionInput.parse({ plan, paymentProvider: provider }) });
+      const data = await subscribeFn({
+        data: subscriptionInput.parse({ plan, paymentProvider: provider }),
+      });
       if (data.error || !data.result) {
         setError(data.error ?? "Impossible de créer l’abonnement.");
       } else if (data.result.checkoutUrl) {
@@ -133,7 +137,9 @@ export function PricingPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
-      <Button asChild variant="outline"><Link to="/projects">Mes projets</Link></Button>
+      <Button asChild variant="outline">
+        <Link to="/projects">Mes projets</Link>
+      </Button>
       <div className="text-center">
         <h1 className="text-3xl font-bold tracking-tight">Choisissez votre abonnement</h1>
         <p className="text-muted-foreground mt-2">
@@ -207,11 +213,25 @@ export function PricingPage() {
         </Card>
       )}
 
-      {error && <div role="alert" className="text-destructive">{error} <Button asChild variant="link"><Link to="/auth">Connexion</Link></Button></div>}
+      {error && (
+        <div role="alert" className="text-destructive">
+          {error}{" "}
+          <Button asChild variant="link">
+            <Link to="/auth">Connexion</Link>
+          </Button>
+        </div>
+      )}
       {message && <p role="status">{message}</p>}
       {selectedPlan && (selectedPlan === "free" || paymentProvider) && (
-        <Button disabled={loading} onClick={() => handleSubscribe(selectedPlan, paymentProvider ?? "paypal")}>
-          {loading ? "Traitement…" : selectedPlan === "free" ? "Activer gratuitement" : "Continuer vers le paiement"}
+        <Button
+          disabled={loading}
+          onClick={() => handleSubscribe(selectedPlan, paymentProvider ?? "paypal")}
+        >
+          {loading
+            ? "Traitement…"
+            : selectedPlan === "free"
+              ? "Activer gratuitement"
+              : "Continuer vers le paiement"}
         </Button>
       )}
       {/* Zone pour le bouton PayPal */}
