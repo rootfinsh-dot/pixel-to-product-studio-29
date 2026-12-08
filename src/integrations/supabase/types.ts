@@ -14,19 +14,62 @@ export type Database = {
   }
   public: {
     Tables: {
+      cahier_versions: {
+        Row: {
+          cahier_id: string
+          created_at: string
+          id: string
+          snapshot: NonNullable<Json>
+          user_id: string
+          version_number: number
+        }
+        ComputedFields: never
+        Insert: {
+          cahier_id: string
+          created_at?: string
+          id?: string
+          snapshot: NonNullable<Json>
+          user_id: string
+          version_number: number
+        }
+        Update: {
+          cahier_id?: string
+          created_at?: string
+          id?: string
+          snapshot?: NonNullable<Json>
+          user_id?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cahier_versions_cahier_id_fkey"
+            columns: ["cahier_id"]
+            isOneToOne: false
+            referencedRelation: "cahiers_decharges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cahiers_decharges: {
         Row: {
           analysis_status: string | null
           constraints: string | null
+          country_code: string | null
           created_at: string
           deliverables: string | null
+          document_status: string
+          domain: string | null
           functional_requirements: string | null
           general_information: string | null
           id: string
+          language: string
+          normative_matrix: NonNullable<Json>
           objectives: string | null
           project_id: string
+          project_inputs: NonNullable<Json>
           scope: string | null
           source_document_id: string | null
+          structured_parts: NonNullable<Json>
           summary: string | null
           technical_requirements: string | null
           timeline: string | null
@@ -38,15 +81,22 @@ export type Database = {
         Insert: {
           analysis_status?: string | null
           constraints?: string | null
+          country_code?: string | null
           created_at?: string
           deliverables?: string | null
+          document_status?: string
+          domain?: string | null
           functional_requirements?: string | null
           general_information?: string | null
           id?: string
+          language?: string
+          normative_matrix?: NonNullable<Json>
           objectives?: string | null
           project_id: string
+          project_inputs?: NonNullable<Json>
           scope?: string | null
           source_document_id?: string | null
+          structured_parts?: NonNullable<Json>
           summary?: string | null
           technical_requirements?: string | null
           timeline?: string | null
@@ -57,15 +107,22 @@ export type Database = {
         Update: {
           analysis_status?: string | null
           constraints?: string | null
+          country_code?: string | null
           created_at?: string
           deliverables?: string | null
+          document_status?: string
+          domain?: string | null
           functional_requirements?: string | null
           general_information?: string | null
           id?: string
+          language?: string
+          normative_matrix?: NonNullable<Json>
           objectives?: string | null
           project_id?: string
+          project_inputs?: NonNullable<Json>
           scope?: string | null
           source_document_id?: string | null
+          structured_parts?: NonNullable<Json>
           summary?: string | null
           technical_requirements?: string | null
           timeline?: string | null
@@ -122,6 +179,61 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      normative_references: {
+        Row: {
+          country_codes: string[]
+          created_at: string
+          domains: string[]
+          edition: string | null
+          id: string
+          identity_checked_on: string | null
+          identity_status: string
+          issuer: string
+          license_note: string
+          reference_code: string
+          source_note: string
+          source_url: string
+          title: string
+          validity_checked_on: string | null
+          validity_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          country_codes?: string[]
+          created_at?: string
+          domains: string[]
+          edition?: string | null
+          id?: string
+          identity_checked_on?: string | null
+          identity_status?: string
+          issuer: string
+          license_note?: string
+          reference_code: string
+          source_note: string
+          source_url: string
+          title: string
+          validity_checked_on?: string | null
+          validity_status?: string
+        }
+        Update: {
+          country_codes?: string[]
+          created_at?: string
+          domains?: string[]
+          edition?: string | null
+          id?: string
+          identity_checked_on?: string | null
+          identity_status?: string
+          issuer?: string
+          license_note?: string
+          reference_code?: string
+          source_note?: string
+          source_url?: string
+          title?: string
+          validity_checked_on?: string | null
+          validity_status?: string
+        }
+        Relationships: []
       }
       projects: {
         Row: {

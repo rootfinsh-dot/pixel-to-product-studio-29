@@ -36,6 +36,20 @@
       "when": 1796215168848,
       "tag": "0004_restore_cahier_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796719351925,
+      "tag": "0005_cahier_engineering_foundations",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796719455365,
+      "tag": "0006_restrict_cahier_foundation_grants",
+      "breakpoints": true
     }
   ]
 }

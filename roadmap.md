@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Étape 1 du générateur BTP/TP/ferroviaire : cadrage, six parties, versions et référentiel normatif sourcé (fondations uniquement, aucun nouvel écran).
+- [x] Vérifier les règles de traçabilité (15 nouveaux tests), les droits et politiques des nouvelles tables, la compilation et l’accès accueil/tarifs. Isolation entre deux comptes non testée en conditions réelles.
+
 - [x] Document system (upload, type detection, preview)
 - [x] AI Assistant (reads project documents, quick actions)
 - [x] PDF report export in French (per answer + full project)

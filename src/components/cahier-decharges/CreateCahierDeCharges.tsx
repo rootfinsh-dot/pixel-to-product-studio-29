@@ -188,7 +188,7 @@ export function CreateCahierDeCharges({
                 </div>
               </div>
             ) : (
-              <Button variant="primary" size="lg" onClick={generateCahier} disabled={loading}>
+              <Button variant="default" size="lg" onClick={generateCahier} disabled={loading}>
                 <Save className="h-4 w-4 mr-2" />
                 Générer le Cahier des Charges IA
               </Button>

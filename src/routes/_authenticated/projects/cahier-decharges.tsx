@@ -6,11 +6,20 @@ import { Sparkles, FileText } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/_authenticated/projects/cahier-decharges")({
+  head: () => ({
+    meta: [
+      { title: "Générateur de cahiers des charges — BATI DOC AI" },
+      { name: "description", content: "Préparer et analyser un cahier des charges BTP." },
+      { property: "og:title", content: "Générateur de cahiers des charges — BATI DOC AI" },
+      { property: "og:description", content: "Préparer et analyser un cahier des charges BTP." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: CahierDeChargesRoute,
 });
 
 function CahierDeChargesRoute() {
-  const { projectId } = Route.useParams();
   const [generatedData, setGeneratedData] = useState<any>(null);
 
   return (
