@@ -1,0 +1,3 @@
+ALTER POLICY "Signed in reference reading" ON public.normative_references
+ USING (identity_status = 'publication_confirmed' AND identity_checked_on IS NOT NULL);
+COMMENT ON POLICY "Signed in reference reading" ON public.normative_references IS 'Shared read-only catalogue: only publication-confirmed metadata is visible to authenticated users. Unverified records remain private; publication does not establish current validity or project applicability.';

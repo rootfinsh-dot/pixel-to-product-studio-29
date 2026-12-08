@@ -24,4 +24,5 @@
 - The disabled legacy cahier migration recreated existing tables; introduce any future cahier schema in a new additive migration instead of replaying it.
 - Cahier engineering data uses additive structured fields and immutable owner-scoped versions; preserve legacy fields for existing screens.
 - Growing normative metadata lives in Lovable Cloud, not a static code catalogue; publication identity, current edition and project applicability are separate checks, so source discovery cannot imply compliance.
+- Shared normative catalogue reads expose only publication-confirmed, dated records; unverified metadata stays inaccessible to app users while catalogue writes remain privileged.
 - Cahier schemas and verification rules live in `cahier-schema.ts` and `norms/verification.ts`; professional validation is unavailable until a verified authorization workflow exists.

@@ -50,6 +50,13 @@
       "when": 1796719455365,
       "tag": "0006_restrict_cahier_foundation_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796719620990,
+      "tag": "0007_restrict_reference_reading_to_confirmed_publications",
+      "breakpoints": true
     }
   ]
 }
