@@ -21,6 +21,7 @@
 
 - Subscription UI uses authenticated server functions and shared validation; legacy HTTP handlers enforce the same owner checks to avoid divergent payment paths.
 - Paid subscriptions remain pending until provider-verified settlement; browser returns never activate or cancel subscriptions because redirect parameters are forgeable.
+- AI analyses consume a server-derived monthly plan allowance through the private atomic usage counter; restored chat answers and project names remain untrusted user context.
 - The disabled legacy cahier migration recreated existing tables; introduce any future cahier schema in a new additive migration instead of replaying it.
 - Cahier engineering data uses additive structured fields and immutable owner-scoped versions; preserve legacy fields for existing screens.
 - Growing normative metadata lives in Lovable Cloud, not a static code catalogue; publication identity, current edition and project applicability are separate checks, so source discovery cannot imply compliance.

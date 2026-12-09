@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createClient } from "@supabase/supabase-js";
 import { ChatRequestError, readChatBody } from "@/lib/chat-request";
 import { z } from "zod";
+import {
+  analysisQuotaMessage,
+  authenticateAiRequest,
+  consumeAiAnalysis,
+} from "@/lib/ai-access";
 
 const SYSTEM = `Tu es l'Expert Concepteur et Analyseur de Cahiers de Charges de BATI DOC AI, expert BTP (architecture, génie civil, bureaux d'études, administration de chantier).
 
@@ -41,29 +45,12 @@ Tu travailles dans le contexte d'un projet de construction (BTP). Utilise les st
 
 NE RETOURNE JAMAIS DE TEXTE EXPLICATIF EN DEHORS DU JSON. Seul le JSON est autorisé.`;
 
-async function isSignedIn(request: Request) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!token || !url || !key) return false;
-  const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await sb.auth.getUser(token);
-  return !error && !!data.user;
-}
-
-const bodySchema = {
-  projectId: null,
-  documentId: null,
-  sourceText: null,
-  documentData: null,
-  title: null,
-};
-
 export const Route = createFileRoute("/api/cahier-decharges")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        if (!(await isSignedIn(request)))
+        const userId = await authenticateAiRequest(request);
+        if (!userId)
           return Response.json({ error: "Veuillez vous reconnecter." }, { status: 401 });
 
         const bodySchema = z.object({
@@ -83,6 +70,22 @@ export const Route = createFileRoute("/api/cahier-decharges")({
 
         if (!projectId) {
           return Response.json({ error: "ID projet manquant." }, { status: 400 });
+        }
+
+        let allowance;
+        try {
+          allowance = await consumeAiAnalysis(userId);
+        } catch {
+          return Response.json(
+            { error: "Impossible de vérifier votre quota d’analyses. Réessayez." },
+            { status: 503 },
+          );
+        }
+        if (!allowance.allowed) {
+          return Response.json(
+            { error: analysisQuotaMessage(allowance.plan, allowance.limit) },
+            { status: 402 },
+          );
         }
 
         const apiKey = process.env["LOVABLE_API_KEY"];

@@ -27,3 +27,9 @@ export function paypalCheckout(
   });
   return `https://www.paypal.com/cgi-bin/webscr?${params}`;
 }
+
+export function paymentReturnRedirect(requestUrl: string, outcome: "returned" | "cancelled") {
+  const { origin } = new URL(requestUrl);
+  // A browser return is navigation only, never proof of payment or cancellation.
+  return Response.redirect(`${origin}/pricing?payment=${outcome}`, 302);
+}

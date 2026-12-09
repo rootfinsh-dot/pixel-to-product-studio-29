@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paypalCheckout, subscriptionInput } from "./subscription-payment";
+import { paymentReturnRedirect, paypalCheckout, subscriptionInput } from "./subscription-payment";
 
 describe("Subscription payments", () => {
   it.each([
@@ -37,4 +37,18 @@ describe("Subscription payments", () => {
     );
     expect(url.searchParams.get("return")).toBe("https://example.com/pricing?payment=returned");
   });
+
+  it.each(["returned", "cancelled"] as const)(
+    "treats a %s browser return as navigation only",
+    (outcome) => {
+      const response = paymentReturnRedirect(
+        `https://example.com/api/subscriptions/return?subscriptionId=another-user&paymentId=forged`,
+        outcome,
+      );
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toBe(
+        `https://example.com/pricing?payment=${outcome}`,
+      );
+    },
+  );
 });

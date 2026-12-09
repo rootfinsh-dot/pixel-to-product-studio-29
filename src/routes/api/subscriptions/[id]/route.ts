@@ -1,31 +1,30 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { z } from "zod";
+import { authenticateSubscriptionRequest } from "@/lib/subscriptions.server";
 
 export const Route = createFileRoute("/api/subscriptions/id")({
   server: {
     handlers: {
-      GET: async ({ params }) => {
-        const { id } = params as { id: string };
+      GET: async ({ request, params }) => {
+        const auth = await authenticateSubscriptionRequest(request);
+        if (!auth) return Response.json({ error: "Veuillez vous reconnecter." }, { status: 401 });
 
-        if (!id) {
-          return Response.json({ error: "ID manquant" }, { status: 400 });
+        const parsedId = z.string().uuid().safeParse((params as { id: string }).id);
+        if (!parsedId.success) {
+          return Response.json({ error: "Identifiant d’abonnement invalide." }, { status: 400 });
         }
 
-        const { data, error } = await supabaseAdmin
+        const { data, error } = await auth.client
           .from("subscriptions")
           .select("*")
-          .eq("id", id)
-          .single();
+          .eq("id", parsedId.data)
+          .eq("user_id", auth.userId)
+          .maybeSingle();
 
         if (error) {
-          console.error("Failed to get subscription:", error);
-          return Response.json({ error: "Impossible de récupérer l'abonnement" }, { status: 500 });
+          return Response.json({ error: "Impossible de récupérer l’abonnement." }, { status: 500 });
         }
-
-        if (!data) {
-          return Response.json({ error: "Abonnement non trouvé" }, { status: 404 });
-        }
-
+        if (!data) return Response.json({ error: "Abonnement non trouvé." }, { status: 404 });
         return Response.json(data);
       },
     },
