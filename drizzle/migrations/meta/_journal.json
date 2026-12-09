@@ -64,6 +64,13 @@
       "when": 1796814349863,
       "tag": "0008_enforce_monthly_ai_analysis_quotas",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796818708264,
+      "tag": "0009_restrict_ai_usage_to_server",
+      "breakpoints": true
     }
   ]
 }

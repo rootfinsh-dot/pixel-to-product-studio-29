@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ChatRequestError, readChatBody } from "@/lib/chat-request";
+import { ChatRequestError, readJsonBody } from "@/lib/chat-request";
 import { z } from "zod";
 import {
   analysisQuotaMessage,
@@ -61,7 +61,15 @@ export const Route = createFileRoute("/api/cahier-decharges")({
           title: z.string().optional(),
         });
 
-        const body = await readChatBody(request);
+        let body: unknown;
+        try {
+          body = await readJsonBody(request);
+        } catch (error) {
+          if (error instanceof ChatRequestError) {
+            return Response.json({ error: error.message }, { status: error.status });
+          }
+          return Response.json({ error: "La demande n’a pas pu être lue." }, { status: 400 });
+        }
         const parsed = bodySchema.safeParse(body);
         if (!parsed.success) {
           return Response.json({ error: "Données invalides." }, { status: 400 });

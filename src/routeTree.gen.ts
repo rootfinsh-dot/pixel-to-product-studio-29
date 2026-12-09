@@ -21,8 +21,8 @@ import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedProjectsProjectIdRouteImport } from './routes/_authenticated/projects/$projectId'
 import { Route as AuthenticatedProjectsCahierDechargesRouteImport } from './routes/_authenticated/projects/cahier-decharges'
 import { Route as ApiCahierDechargesSaveRouteRouteImport } from './routes/api/cahier-decharges/save/route'
+import { Route as ApiSubscriptionsIdRouteRouteImport } from './routes/api/subscriptions/$id/route'
 import { Route as ApiSubscriptionsCancelRouteRouteImport } from './routes/api/subscriptions/cancel/route'
-import { Route as ApiSubscriptionsChar91idChar93RouteRouteImport } from './routes/api/subscriptions/[id]/route'
 import { Route as ApiSubscriptionsMeRouteRouteImport } from './routes/api/subscriptions/me/route'
 import { Route as ApiSubscriptionsSuccessRouteRouteImport } from './routes/api/subscriptions/success/route'
 import { Route as AuthenticatedProjectsProjectIdCahierDechargesRouteImport } from './routes/_authenticated/projects/$projectId/cahier-decharges'
@@ -91,16 +91,15 @@ const ApiCahierDechargesSaveRouteRoute =
     path: '/save',
     getParentRoute: () => ApiCahierDechargesRouteRoute,
   } as any)
+const ApiSubscriptionsIdRouteRoute = ApiSubscriptionsIdRouteRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiSubscriptionsRouteRoute,
+} as any)
 const ApiSubscriptionsCancelRouteRoute =
   ApiSubscriptionsCancelRouteRouteImport.update({
     id: '/cancel',
     path: '/cancel',
-    getParentRoute: () => ApiSubscriptionsRouteRoute,
-  } as any)
-const ApiSubscriptionsChar91idChar93RouteRoute =
-  ApiSubscriptionsChar91idChar93RouteRouteImport.update({
-    id: '/id',
-    path: '/id',
     getParentRoute: () => ApiSubscriptionsRouteRoute,
   } as any)
 const ApiSubscriptionsMeRouteRoute = ApiSubscriptionsMeRouteRouteImport.update({
@@ -130,8 +129,8 @@ export interface FileRoutesByFullPath {
   '/subscriptions': typeof AuthenticatedSubscriptionsRoute
   '/api/chat': typeof ApiChatRoute
   '/api/cahier-decharges/save': typeof ApiCahierDechargesSaveRouteRoute
+  '/api/subscriptions/$id': typeof ApiSubscriptionsIdRouteRoute
   '/api/subscriptions/cancel': typeof ApiSubscriptionsCancelRouteRoute
-  '/api/subscriptions/id': typeof ApiSubscriptionsChar91idChar93RouteRoute
   '/api/subscriptions/me': typeof ApiSubscriptionsMeRouteRoute
   '/api/subscriptions/success': typeof ApiSubscriptionsSuccessRouteRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRouteWithChildren
@@ -148,8 +147,8 @@ export interface FileRoutesByTo {
   '/subscriptions': typeof AuthenticatedSubscriptionsRoute
   '/api/chat': typeof ApiChatRoute
   '/api/cahier-decharges/save': typeof ApiCahierDechargesSaveRouteRoute
+  '/api/subscriptions/$id': typeof ApiSubscriptionsIdRouteRoute
   '/api/subscriptions/cancel': typeof ApiSubscriptionsCancelRouteRoute
-  '/api/subscriptions/id': typeof ApiSubscriptionsChar91idChar93RouteRoute
   '/api/subscriptions/me': typeof ApiSubscriptionsMeRouteRoute
   '/api/subscriptions/success': typeof ApiSubscriptionsSuccessRouteRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRouteWithChildren
@@ -168,8 +167,8 @@ export interface FileRoutesById {
   '/_authenticated/subscriptions': typeof AuthenticatedSubscriptionsRoute
   '/api/chat': typeof ApiChatRoute
   '/api/cahier-decharges/save': typeof ApiCahierDechargesSaveRouteRoute
+  '/api/subscriptions/$id': typeof ApiSubscriptionsIdRouteRoute
   '/api/subscriptions/cancel': typeof ApiSubscriptionsCancelRouteRoute
-  '/api/subscriptions/id': typeof ApiSubscriptionsChar91idChar93RouteRoute
   '/api/subscriptions/me': typeof ApiSubscriptionsMeRouteRoute
   '/api/subscriptions/success': typeof ApiSubscriptionsSuccessRouteRoute
   '/_authenticated/projects/$projectId': typeof AuthenticatedProjectsProjectIdRouteWithChildren
@@ -188,8 +187,8 @@ export interface FileRouteTypes {
     | '/subscriptions'
     | '/api/chat'
     | '/api/cahier-decharges/save'
+    | '/api/subscriptions/$id'
     | '/api/subscriptions/cancel'
-    | '/api/subscriptions/id'
     | '/api/subscriptions/me'
     | '/api/subscriptions/success'
     | '/projects/$projectId'
@@ -206,8 +205,8 @@ export interface FileRouteTypes {
     | '/subscriptions'
     | '/api/chat'
     | '/api/cahier-decharges/save'
+    | '/api/subscriptions/$id'
     | '/api/subscriptions/cancel'
-    | '/api/subscriptions/id'
     | '/api/subscriptions/me'
     | '/api/subscriptions/success'
     | '/projects/$projectId'
@@ -225,8 +224,8 @@ export interface FileRouteTypes {
     | '/_authenticated/subscriptions'
     | '/api/chat'
     | '/api/cahier-decharges/save'
+    | '/api/subscriptions/$id'
     | '/api/subscriptions/cancel'
-    | '/api/subscriptions/id'
     | '/api/subscriptions/me'
     | '/api/subscriptions/success'
     | '/_authenticated/projects/$projectId'
@@ -331,18 +330,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCahierDechargesSaveRouteRouteImport
       parentRoute: typeof ApiCahierDechargesRouteRoute
     }
+    '/api/subscriptions/$id': {
+      id: '/api/subscriptions/$id'
+      path: '/$id'
+      fullPath: '/api/subscriptions/$id'
+      preLoaderRoute: typeof ApiSubscriptionsIdRouteRouteImport
+      parentRoute: typeof ApiSubscriptionsRouteRoute
+    }
     '/api/subscriptions/cancel': {
       id: '/api/subscriptions/cancel'
       path: '/cancel'
       fullPath: '/api/subscriptions/cancel'
       preLoaderRoute: typeof ApiSubscriptionsCancelRouteRouteImport
-      parentRoute: typeof ApiSubscriptionsRouteRoute
-    }
-    '/api/subscriptions/id': {
-      id: '/api/subscriptions/id'
-      path: '/id'
-      fullPath: '/api/subscriptions/id'
-      preLoaderRoute: typeof ApiSubscriptionsChar91idChar93RouteRouteImport
       parentRoute: typeof ApiSubscriptionsRouteRoute
     }
     '/api/subscriptions/me': {
@@ -418,16 +417,15 @@ const ApiCahierDechargesRouteRouteWithChildren =
   )
 
 interface ApiSubscriptionsRouteRouteChildren {
+  ApiSubscriptionsIdRouteRoute: typeof ApiSubscriptionsIdRouteRoute
   ApiSubscriptionsCancelRouteRoute: typeof ApiSubscriptionsCancelRouteRoute
-  ApiSubscriptionsChar91idChar93RouteRoute: typeof ApiSubscriptionsChar91idChar93RouteRoute
   ApiSubscriptionsMeRouteRoute: typeof ApiSubscriptionsMeRouteRoute
   ApiSubscriptionsSuccessRouteRoute: typeof ApiSubscriptionsSuccessRouteRoute
 }
 
 const ApiSubscriptionsRouteRouteChildren: ApiSubscriptionsRouteRouteChildren = {
+  ApiSubscriptionsIdRouteRoute: ApiSubscriptionsIdRouteRoute,
   ApiSubscriptionsCancelRouteRoute: ApiSubscriptionsCancelRouteRoute,
-  ApiSubscriptionsChar91idChar93RouteRoute:
-    ApiSubscriptionsChar91idChar93RouteRoute,
   ApiSubscriptionsMeRouteRoute: ApiSubscriptionsMeRouteRoute,
   ApiSubscriptionsSuccessRouteRoute: ApiSubscriptionsSuccessRouteRoute,
 }

@@ -67,7 +67,7 @@ export function serializeChatBody(value: unknown) {
   return body;
 }
 // Never materialize an unbounded body, including chunked requests without Content-Length.
-export async function readChatBody(request: Request) {
+export async function readJsonBody(request: Request): Promise<unknown> {
   const length = Number(request.headers.get("content-length"));
   if (length > CHAT_LIMITS.requestBytes)
     throw new ChatRequestError(
@@ -107,5 +107,9 @@ export async function readChatBody(request: Request) {
   } catch {
     throw new ChatRequestError("La demande n’est pas un JSON valide.", 400);
   }
-  return validateChatBody(value);
+  return value;
+}
+
+export async function readChatBody(request: Request) {
+  return validateChatBody(await readJsonBody(request));
 }

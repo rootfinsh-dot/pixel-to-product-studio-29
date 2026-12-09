@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { authenticateSubscriptionRequest } from "@/lib/subscriptions.server";
 
-export const Route = createFileRoute("/api/subscriptions/id")({
+export const Route = createFileRoute("/api/subscriptions/$id")({
   server: {
     handlers: {
       GET: async ({ request, params }) => {
