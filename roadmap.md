@@ -17,5 +17,6 @@
 
 - [x] Rétablir Tarifs et le lien depuis les projets, créer et protéger les abonnements, configurer les comptes de paiement.
 - [x] Corriger les sept constats sélectionnés : retours de paiement sans effet, accès propriétaire, contexte IA non fiable et quotas mensuels serveur.
+- [x] Corriger uniquement les deux alertes de destinations PayPal : origines exactes autorisées, refus avant création et tests de régression.
 - [ ] Vérification automatique PayPal : attente d’une intégration fournisseur authentifiée avant activation des abonnements payants.
 - [ ] Paiement automatique RedotPay : attente de véritables identifiants marchands et d’une API documentée (l’UID seul ne suffit pas).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paymentReturnRedirect, paypalCheckout, subscriptionInput } from "./subscription-payment";
+import { PAYMENT_APP_ORIGIN, paymentReturnRedirect, paypalCheckout, subscriptionInput } from "./subscription-payment";
 
 describe("Subscription payments", () => {
   it.each([
@@ -11,7 +11,7 @@ describe("Subscription payments", () => {
       paypalCheckout(
         { plan, paymentProvider: "paypal" },
         "merchant@example.com",
-        "https://example.com",
+        PAYMENT_APP_ORIGIN,
         "123",
       ),
     );
@@ -31,11 +31,44 @@ describe("Subscription payments", () => {
       paypalCheckout(
         { plan: "basic", paymentProvider: "paypal" },
         "merchant@example.com",
-        "https://example.com",
+        PAYMENT_APP_ORIGIN,
         "123",
       ),
     );
-    expect(url.searchParams.get("return")).toBe("https://example.com/pricing?payment=returned");
+    expect(url.searchParams.get("return")).toBe(`${PAYMENT_APP_ORIGIN}/pricing?payment=returned`);
+  });
+
+  it.each([
+    PAYMENT_APP_ORIGIN,
+    "https://id-preview--a679fc34-d973-40a4-9899-189061cee430.lovable.app",
+    "http://localhost:8080",
+  ])("keeps both PayPal returns on the approved origin %s", (origin) => {
+    const checkout = new URL(paypalCheckout(
+      { plan: "basic", paymentProvider: "paypal" }, "merchant@example.com", origin, "123",
+    ));
+    expect(checkout.origin).toBe("https://www.paypal.com");
+    expect(checkout.pathname).toBe("/cgi-bin/webscr");
+    expect(checkout.searchParams.get("return")).toBe(`${origin}/pricing?payment=returned`);
+    expect(checkout.searchParams.get("cancel_return")).toBe(`${origin}/pricing?payment=cancelled`);
+  });
+
+  it.each([
+    "https://attacker.example",
+    `${PAYMENT_APP_ORIGIN}.attacker.example`,
+    "https://pixel-to-product-studio-29.lovable.app@attacker.example",
+    "https://attacker.example@pixel-to-product-studio-29.lovable.app",
+    "https://another-project.lovable.app",
+    "https://id-preview--another-project.lovable.app",
+    "http://pixel-to-product-studio-29.lovable.app",
+    `${PAYMENT_APP_ORIGIN}:8443`,
+    `${PAYMENT_APP_ORIGIN}/redirect`,
+    `${PAYMENT_APP_ORIGIN}?next=https://attacker.example`,
+    "//attacker.example",
+    "not-a-url",
+  ])("rejects unapproved PayPal destinations: %s", (origin) => {
+    expect(() => paypalCheckout(
+      { plan: "basic", paymentProvider: "paypal" }, "merchant@example.com", origin, "123",
+    )).toThrow("Adresse de retour du paiement non autorisée");
   });
 
   it.each(["returned", "cancelled"] as const)(

@@ -1,5 +1,5 @@
 import type { SubscriptionInput } from "./subscription-payment";
-import { paypalCheckout } from "./subscription-payment";
+import { approvedPaymentOrigin, paypalCheckout } from "./subscription-payment";
 
 export async function createSubscription(input: SubscriptionInput, userId: string, origin: string) {
   if (input.plan !== "free" && input.paymentProvider === "redotpay") {
@@ -7,6 +7,8 @@ export async function createSubscription(input: SubscriptionInput, userId: strin
       "Le paiement automatique RedotPay n’est pas configuré. Aucun paiement n’a été lancé.",
     );
   }
+  // Reject unapproved request hosts before creating any pending payment.
+  if (input.plan !== "free") approvedPaymentOrigin(origin);
   const email = process.env["PAYPAL_EMAIL"];
   if (input.plan !== "free" && !email)
     throw new Error("Le paiement PayPal n’est pas encore configuré.");

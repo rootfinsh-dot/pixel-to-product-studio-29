@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { z } from "zod";
+import { PAYMENT_APP_ORIGIN } from "@/lib/subscription-payment";
 
 // Plans disponibles
 export const PLANS = {
@@ -102,8 +103,8 @@ export const Route = createFileRoute("/api/subscriptions")({
             amount: body.plan === "free" ? "0" : String(getPlanAmount(body.plan)),
             no_shipping: "1",
             no_note: "1",
-            return: `${process.env["VITE_SUPABASE_URL"] || "http://localhost:5173"}/api/subscriptions/success?subscriptionId=${data.id}`,
-            cancel_return: `${process.env["VITE_SUPABASE_URL"] || "http://localhost:5173"}/api/subscriptions/cancel?subscriptionId=${data.id}`,
+            return: `${PAYMENT_APP_ORIGIN}/api/subscriptions/success?subscriptionId=${data.id}`,
+            cancel_return: `${PAYMENT_APP_ORIGIN}/api/subscriptions/cancel?subscriptionId=${data.id}`,
           });
           checkoutUrl = `https://www.paypal.com/cgi-bin/webscr?${params.toString()}`;
         } else {
