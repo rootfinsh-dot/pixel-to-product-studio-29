@@ -130,10 +130,15 @@ function ProjectsPage() {
           </Alert>
         )}
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2" aria-live="polite" aria-busy={isLoading}>
+        {isLoading && (
+          <div role="status" aria-live="polite" className="sr-only">
+            Chargement des projets en cours.
+          </div>
+        )}
+        <div className="mt-6 grid gap-3 sm:grid-cols-2" aria-busy={isLoading}>
           {isLoading &&
             Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="rounded-lg border border-border bg-card p-4">
+              <div key={i} aria-hidden="true" className="rounded-lg border border-border bg-card p-4">
                 <div className="flex items-center gap-2">
                   <Skeleton className="h-4 w-4 rounded" />
                   <Skeleton className="h-5 w-1/2" />
