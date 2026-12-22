@@ -71,6 +71,13 @@
       "when": 1796818708264,
       "tag": "0009_restrict_ai_usage_to_server",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797977295328,
+      "tag": "0010_document_version_history",
+      "breakpoints": true
     }
   ]
 }

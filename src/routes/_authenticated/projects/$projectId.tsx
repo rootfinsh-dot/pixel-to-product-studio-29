@@ -68,6 +68,8 @@ type Doc = {
   storage_path: string;
   extracted_text: string | null;
   created_at: string;
+  version_group_id: string;
+  version_number: number;
 };
 type Report = { id: string; title: string; question: string; content: string; created_at: string };
 type Msg = ChatMessage;
@@ -136,6 +138,14 @@ function ProjectPage() {
   });
 
   const docs = docsQ.data ?? [];
+  const currentDocs = useMemo(() => {
+    const latest = new Map<string, Doc>();
+    for (const doc of docs) {
+      const existing = latest.get(doc.version_group_id);
+      if (!existing || doc.version_number > existing.version_number) latest.set(doc.version_group_id, doc);
+    }
+    return [...latest.values()].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  }, [docs]);
   const reports = useMemo(() => reportsQ.data ?? [], [reportsQ.data]);
   const projectName = project.data?.name ?? "Projet";
 
@@ -144,6 +154,7 @@ function ProjectPage() {
   const [filter, setFilter] = useState("");
   const [preview, setPreview] = useState<{ doc: Doc; url?: string } | null>(null);
   const [compareSelection, setCompareSelection] = useState<string[]>([]);
+  const [expandedVersions, setExpandedVersions] = useState<Set<string>>(new Set());
   const [comparison, setComparison] = useState<{ left: { doc: Doc; url?: string }; right: { doc: Doc; url?: string } } | null>(null);
   const [viewReport, setViewReport] = useState<Report | null>(null);
   const [drag, setDrag] = useState(false);
@@ -157,6 +168,8 @@ function ProjectPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const revisionInputRef = useRef<HTMLInputElement>(null);
+  const revisionTargetRef = useRef<Doc | null>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const dataUrlCache = useRef(new Map<string, string>());
@@ -220,9 +233,14 @@ function ProjectPage() {
     return () => clearTimeout(t);
   }, [notice]);
 
-  const selected = docs.filter((d) => !excluded.has(d.id));
+  const selected = currentDocs.filter((d) => !excluded.has(d.id));
 
-  async function addFiles(list: File[]) {
+  function startRevision(doc: Doc) {
+    revisionTargetRef.current = doc;
+    revisionInputRef.current?.click();
+  }
+
+  async function addFiles(list: File[], revisionOf?: Doc) {
     if (!list.length) return;
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
@@ -238,6 +256,23 @@ function ProjectPage() {
           .from("documents")
           .upload(path, file, { contentType: mime });
         if (up.error) throw new Error("Envoi du fichier impossible.");
+        let groupId = revisionOf?.version_group_id;
+        let newGroup = false;
+        if (!groupId) {
+          const group = await supabase.from("document_groups")
+            .insert({ project_id: projectId, user_id: u.user.id })
+            .select("id")
+            .single();
+          if (group.error) {
+            await supabase.storage.from("documents").remove([path]);
+            throw new Error("Création de l’historique impossible.");
+          }
+          groupId = group.data.id;
+          newGroup = true;
+        }
+        const nextVersion = revisionOf
+          ? docs.filter((doc) => doc.version_group_id === groupId).reduce((max, doc) => Math.max(max, doc.version_number), 0) + 1
+          : 1;
         const ins = await supabase.from("documents").insert({
           project_id: projectId,
           name: file.name,
@@ -246,9 +281,12 @@ function ProjectPage() {
           kind,
           storage_path: path,
           extracted_text: text,
+          version_group_id: groupId,
+          version_number: nextVersion,
         });
         if (ins.error) {
           await supabase.storage.from("documents").remove([path]);
+          if (newGroup) await supabase.from("document_groups").delete().eq("id", groupId);
           throw new Error("Enregistrement impossible.");
         }
         setUploads((p) => p.filter((x) => x.name !== file.name || x.error));
@@ -265,7 +303,12 @@ function ProjectPage() {
     const removed = await supabase.storage.from("documents").remove([d.storage_path]);
     if (removed.error) return setNotice("Le fichier n’a pas pu être supprimé. Réessayez.");
     const { error } = await supabase.from("documents").delete().eq("id", d.id);
-    if (error) setNotice("Suppression impossible.");
+    if (error) {
+      setNotice("Suppression impossible.");
+    } else {
+      const remaining = await supabase.from("documents").select("id", { count: "exact", head: true }).eq("version_group_id", d.version_group_id);
+      if (!remaining.error && remaining.count === 0) await supabase.from("document_groups").delete().eq("id", d.version_group_id);
+    }
     qc.invalidateQueries({ queryKey: ["documents", projectId] });
   }
 
@@ -484,7 +527,7 @@ function ProjectPage() {
     );
   }
 
-  const shown = docs.filter((d) => (d.name + d.kind).toLowerCase().includes(filter.toLowerCase()));
+  const shown = currentDocs.filter((d) => (d.name + d.kind).toLowerCase().includes(filter.toLowerCase()));
 
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">
@@ -585,6 +628,20 @@ function ProjectPage() {
                 e.target.value = "";
               }}
             />
+            <input
+              ref={revisionInputRef}
+              type="file"
+              accept={ACCEPT}
+              className="hidden"
+              aria-label="Choisir une nouvelle version du document"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                const target = revisionTargetRef.current;
+                revisionTargetRef.current = null;
+                if (file && target) void addFiles([file], target);
+                e.target.value = "";
+              }}
+            />
             {uploads.map((u, i) => (
               <div
                 key={i}
@@ -656,9 +713,46 @@ function ProjectPage() {
                     {d.name}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {d.kind} · {formatSize(d.size)}
+                    Version {d.version_number} · {d.kind} · {formatSize(d.size)}
                   </div>
+                  {docs.filter((version) => version.version_group_id === d.version_group_id).length > 1 && (
+                    <div className="mt-1">
+                      <button
+                        type="button"
+                        aria-expanded={expandedVersions.has(d.version_group_id)}
+                        onClick={() => setExpandedVersions((current) => {
+                          const next = new Set(current);
+                          if (next.has(d.version_group_id)) next.delete(d.version_group_id);
+                          else next.add(d.version_group_id);
+                          return next;
+                        })}
+                        className="text-xs text-primary hover:underline"
+                      >
+                        {expandedVersions.has(d.version_group_id) ? "Masquer" : "Voir"} les {docs.filter((version) => version.version_group_id === d.version_group_id).length} versions
+                      </button>
+                      {expandedVersions.has(d.version_group_id) && (
+                        <ul className="mt-1 space-y-1 border-l border-border pl-2">
+                          {docs.filter((version) => version.version_group_id === d.version_group_id && version.id !== d.id).sort((a, b) => b.version_number - a.version_number).map((version) => (
+                            <li key={version.id} className="flex items-center gap-1 text-xs">
+                              <span className="min-w-0 flex-1 truncate" title={`${version.name} · ${fmtDate(version.created_at)}`}>V{version.version_number} · {version.name}</span>
+                              <button type="button" aria-label={`Ajouter la version ${version.version_number} à la comparaison`} onClick={() => setCompareSelection((current) => current.includes(version.id) ? current.filter((id) => id !== version.id) : current.length >= 2 ? [current[1], version.id] : [...current, version.id])} className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-primary"><GitCompareArrows className="h-3.5 w-3.5" /></button>
+                              <button type="button" aria-label={`Aperçu version ${version.version_number}`} onClick={() => openPreview(version)} className="rounded p-1 text-muted-foreground hover:bg-accent"><Eye className="h-3.5 w-3.5" /></button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
                 </div>
+                <button
+                  type="button"
+                  aria-label={`Ajouter une version à ${d.name}`}
+                  title="Ajouter une version"
+                  onClick={() => startRevision(d)}
+                  className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-primary"
+                >
+                  <Upload className="h-4 w-4" />
+                </button>
                 <button
                   aria-label={`${compareSelection.includes(d.id) ? "Retirer de" : "Ajouter à"} la comparaison : ${d.name}`}
                   aria-pressed={compareSelection.includes(d.id)}
@@ -688,7 +782,7 @@ function ProjectPage() {
                 </button>
               </li>
             ))}
-            {!docsQ.isLoading && docs.length === 0 && (
+            {!docsQ.isLoading && currentDocs.length === 0 && (
               <li className="px-2 py-6 text-center text-xs text-muted-foreground">
                 Aucun document. Ajoutez plans, devis, CCTP, métrés…
               </li>

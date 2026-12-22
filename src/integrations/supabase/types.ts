@@ -157,6 +157,12 @@ export type Database = {
         }
         Relationships: []
       }
+      document_groups: {
+        Row: { created_at: string; id: string; project_id: string; user_id: string }
+        Insert: { created_at?: string; id?: string; project_id: string; user_id?: string }
+        Update: { created_at?: string; id?: string; project_id?: string; user_id?: string }
+        Relationships: [{ foreignKeyName: "document_groups_project_id_fkey"; columns: ["project_id"]; isOneToOne: false; referencedRelation: "projects"; referencedColumns: ["id"] }]
+      }
       documents: {
         Row: {
           created_at: string
@@ -169,6 +175,8 @@ export type Database = {
           size: number
           storage_path: string
           user_id: string
+          version_group_id: string
+          version_number: number
         }
         ComputedFields: never
         Insert: {
@@ -182,6 +190,8 @@ export type Database = {
           size?: number
           storage_path: string
           user_id?: string
+          version_group_id: string
+          version_number?: number
         }
         Update: {
           created_at?: string
@@ -194,8 +204,17 @@ export type Database = {
           size?: number
           storage_path?: string
           user_id?: string
+          version_group_id?: string
+          version_number?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "documents_version_group_fkey"
+            columns: ["version_group_id"]
+            isOneToOne: false
+            referencedRelation: "document_groups"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "documents_project_id_fkey"
             columns: ["project_id"]
