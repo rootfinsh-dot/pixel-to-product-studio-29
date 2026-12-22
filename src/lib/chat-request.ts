@@ -14,6 +14,7 @@ export class ChatRequestError extends Error {
   }
 }
 const docSchema = z.object({
+  id: z.string().uuid().optional(),
   name: z.string().max(300),
   kind: z.string().max(100),
   mime: z.string().max(100),
