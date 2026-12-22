@@ -69,6 +69,7 @@ function Home() {
           <span className="font-display text-lg font-bold tracking-tight">BATI DOC AI</span>
           <div className="ml-auto flex items-center gap-3">
             <Link to="/auth" className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Connexion</Link>
+            <Link to="/projects" className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Mes projets</Link>
             <Link to="/auth" className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
               Créer mon espace <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -100,7 +101,7 @@ function Home() {
               <p className="mt-4 text-sm text-muted-foreground">Pour les architectes, ingénieurs et équipes d’études.</p>
             </div>
 
-            <div className="mx-auto w-full max-w-lg" aria-label="Aperçu d’un espace projet avec documents et analyse" role="img">
+            <div className="mx-auto w-full max-w-lg" aria-hidden="true">
               <div className="rounded-xl border border-border bg-card p-3 shadow-xl sm:p-4">
                 <div className="flex items-center justify-between border-b border-border px-2 pb-4">
                   <div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-md bg-accent text-primary"><Layers3 className="h-4 w-4" /></span><div><p className="text-xs text-muted-foreground">PROJET</p><p className="font-display font-bold">Résidence — Lot structure</p></div></div>
@@ -138,7 +139,7 @@ function Home() {
 
         <section className="border-t border-border bg-secondary text-secondary-foreground">
           <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between">
-            <div><h2 className="font-display text-2xl font-bold">Prêt à retrouver vos projets au même endroit ?</h2><p className="mt-2 text-sm text-secondary-foreground/75">Créez votre espace et commencez avec vos documents.</p></div>
+            <div><h2 className="font-display text-2xl font-bold">Prêt à retrouver vos projets au même endroit ?</h2><p className="mt-2 text-sm text-secondary-foreground/90">Créez votre espace et commencez avec vos documents.</p></div>
             <Link to="/auth" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 font-semibold text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-secondary">Créer mon espace <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
           </div>
         </section>
