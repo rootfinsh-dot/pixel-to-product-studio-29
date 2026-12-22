@@ -10,17 +10,14 @@ export function AppHeader({ children }: { children?: ReactNode }) {
     <header className="sticky top-0 z-50 flex items-center gap-3 border-b border-white/10 bg-slate-950/80 backdrop-blur-xl px-6 py-4 shadow-2xl">
       <Link to="/projects" className="flex items-center gap-3 group">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-500 text-white shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform duration-300">
-          <Sparkles className="h-5 w-5" />
+          <HardHat className="h-5 w-5" />
         </div>
         <div className="leading-tight">
           <div className="font-display text-lg font-bold tracking-tight text-white flex items-center gap-2">
-            Pixel to Product{" "}
-            <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">
-              v29 Pro
-            </span>
+            BATI DOC AI
           </div>
           <div className="text-xs tracking-wider text-slate-400 font-medium">
-            Studio d'IA & Génération de Produits
+            Assistant documentaire BTP
           </div>
         </div>
       </Link>
