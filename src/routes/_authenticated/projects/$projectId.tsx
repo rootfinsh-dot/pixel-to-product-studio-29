@@ -276,7 +276,7 @@ function ProjectPage() {
   }
 
   function renderCitations(markdown: string, forPdf = false) {
-    return markdown.replace(/\[\[source:([0-9a-f-]+)(?::page:(\d+))?\]\]/gi, (_marker, id: string, page?: string) => {
+    return markdown.replace(/\[\[source:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?::page:(\d+))?\]\]/gi, (_marker, id: string, page?: string) => {
       const doc = docs.find((item) => item.id.toLowerCase() === id.toLowerCase());
       if (!doc) return "Source indisponible";
       const label = `${doc.name}${page ? `, p. ${page}` : ""}`
@@ -291,7 +291,7 @@ function ProjectPage() {
 
   const markdownComponents = {
     a: ({ href, children }: { href?: string; children?: ReactNode }) => {
-      const match = href?.match(/^https:\/\/citation\.invalid\/([0-9a-f-]+)(?:\/(\d+))?$/i);
+      const match = href?.match(/^https:\/\/citation\.invalid\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/(\d+))?$/i);
       if (match) {
         const doc = docs.find((item) => item.id.toLowerCase() === match[1].toLowerCase());
         return doc ? <button type="button" className="rounded bg-secondary px-1.5 py-0.5 text-xs text-secondary-foreground" onClick={() => openPreview(doc, match[2] ? Number(match[2]) : undefined)}>{children}</button> : <span>Source indisponible</span>;
