@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Sparkles, LogOut, Layers } from "lucide-react";
+import { HardHat, LogOut, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
