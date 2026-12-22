@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -265,18 +266,38 @@ function ProjectPage() {
     qc.invalidateQueries({ queryKey: ["documents", projectId] });
   }
 
-  async function openPreview(d: Doc) {
+  async function openPreview(d: Doc, page?: number) {
     if (d.extracted_text) return setPreview({ doc: d });
     const { data, error } = await supabase.storage
       .from("documents")
       .createSignedUrl(d.storage_path, 600);
     if (error) return setNotice("Aperçu indisponible.");
-    setPreview({ doc: d, url: data.signedUrl });
+    setPreview({ doc: d, url: page ? `${data.signedUrl}#page=${page}` : data.signedUrl });
   }
+
+  function renderCitations(markdown: string, forPdf = false) {
+    return markdown.replace(/\[\[source:([0-9a-f-]+)(?::page:(\d+))?\]\]/gi, (_marker, id: string, page?: string) => {
+      const doc = docs.find((item) => item.id.toLowerCase() === id.toLowerCase());
+      if (forPdf) return doc ? `${doc.name}${page ? `, p. ${page}` : ""}` : "Source indisponible";
+      if (!doc) return "Source indisponible";
+      return `[${doc.name}${page ? `, p. ${page}` : ""}](https://citation.invalid/${id}${page ? `/${page}` : ""})`;
+    });
+  }
+
+  const markdownComponents = {
+    a: ({ href, children }: { href?: string; children?: ReactNode }) => {
+      const match = href?.match(/^https:\/\/citation\.invalid\/([0-9a-f-]+)(?:\/(\d+))?$/i);
+      if (match) {
+        const doc = docs.find((item) => item.id.toLowerCase() === match[1].toLowerCase());
+        return doc ? <button type="button" className="rounded bg-secondary px-1.5 py-0.5 text-xs text-secondary-foreground" onClick={() => openPreview(doc, match[2] ? Number(match[2]) : undefined)}>{children}</button> : <span>Source indisponible</span>;
+      }
+      return <a href={href} target="_blank" rel="noreferrer" className="text-primary underline">{children}</a>;
+    },
+  };
 
   async function docPayload(d: Doc) {
     if (d.extracted_text)
-      return { name: d.name, kind: d.kind, mime: d.mime, text: d.extracted_text.slice(0, 60000) };
+      return { id: d.id, name: d.name, kind: d.kind, mime: d.mime, text: d.extracted_text.slice(0, 60000) };
     let dataUrl = dataUrlCache.current.get(d.id);
     if (!dataUrl) {
       const { data, error } = await supabase.storage.from("documents").download(d.storage_path);
@@ -284,7 +305,7 @@ function ProjectPage() {
       dataUrl = await blobToDataUrl(new Blob([data], { type: d.mime }));
       dataUrlCache.current.set(d.id, dataUrl);
     }
-    return { name: d.name, kind: d.kind, mime: d.mime, dataUrl };
+    return { id: d.id, name: d.name, kind: d.kind, mime: d.mime, dataUrl };
   }
 
   async function saveReport(question: string, content: string) {
@@ -409,10 +430,11 @@ function ProjectPage() {
   async function pdf(sections: ReportSection[], suffix: string) {
     setExporting(true);
     try {
+      const printable = sections.map((section) => ({ ...section, content: renderCitations(section.content, true) }));
       await exportReportPdf({
         project: projectName,
         docs: docs.map((d) => d.name),
-        sections,
+        sections: printable,
         fileName: pdfName(projectName, suffix),
       });
     } catch {
@@ -738,8 +760,11 @@ function ProjectPage() {
                                 </div>
                               ) : m.content ? (
                                 <div className="md text-sm">
-                                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                    {m.content}
+                                  {/\[\[source:/i.test(m.content) && (
+                                    <p className="mb-2 text-xs text-muted-foreground">Références proposées par l’IA ; vérifiez la page.</p>
+                                  )}
+                                  <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                                    {renderCitations(m.content)}
                                   </ReactMarkdown>
                                 </div>
                               ) : (
@@ -932,7 +957,10 @@ function ProjectPage() {
             </Button>
           </div>
           <div className="md min-h-0 flex-1 overflow-auto p-5 text-sm">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{viewReport.content}</ReactMarkdown>
+            {/\[\[source:/i.test(viewReport.content) && (
+              <p className="mb-2 text-xs text-muted-foreground">Références proposées par l’IA ; vérifiez la page.</p>
+            )}
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{renderCitations(viewReport.content)}</ReactMarkdown>
           </div>
         </ProjectDialog>
       )}
