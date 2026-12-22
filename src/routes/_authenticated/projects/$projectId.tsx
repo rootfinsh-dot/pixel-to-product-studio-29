@@ -278,9 +278,14 @@ function ProjectPage() {
   function renderCitations(markdown: string, forPdf = false) {
     return markdown.replace(/\[\[source:([0-9a-f-]+)(?::page:(\d+))?\]\]/gi, (_marker, id: string, page?: string) => {
       const doc = docs.find((item) => item.id.toLowerCase() === id.toLowerCase());
-      if (forPdf) return doc ? `${doc.name}${page ? `, p. ${page}` : ""}` : "Source indisponible";
       if (!doc) return "Source indisponible";
-      return `[${doc.name}${page ? `, p. ${page}` : ""}](https://citation.invalid/${id}${page ? `/${page}` : ""})`;
+      const label = `${doc.name}${page ? `, p. ${page}` : ""}`
+        .replaceAll("\\", "\\\\")
+        .replaceAll("[", "\\[")
+        .replaceAll("]", "\\]")
+        .replace(/[\r\n]/g, " ");
+      if (forPdf) return label;
+      return `[${label}](https://citation.invalid/${id}${page ? `/${page}` : ""})`;
     });
   }
 
