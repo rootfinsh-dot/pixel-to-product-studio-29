@@ -5,6 +5,8 @@ import { Plus, FolderOpen, Trash2, FileText, FileBarChart } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppHeader } from "@/components/AppHeader";
 import { deleteProjectFiles } from "@/lib/project-storage";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export const Route = createFileRoute("/_authenticated/projects/")({
   head: () => ({
@@ -93,7 +95,7 @@ function ProjectsPage() {
             required
             placeholder="Nom du projet (ex. Villa R+1 Oran)"
             aria-label="Nom du projet"
-            className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <input
             value={desc}
@@ -101,58 +103,102 @@ function ProjectsPage() {
             maxLength={300}
             placeholder="Description (facultatif)"
             aria-label="Description"
-            className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <button
+            type="submit"
             disabled={create.isPending || !name.trim()}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           >
-            <Plus className="h-4 w-4" /> Nouveau projet
+            <Plus className="h-4 w-4" aria-hidden="true" /> Nouveau projet
           </button>
         </form>
-        {err && <p className="mt-2 text-sm text-destructive">{err}</p>}
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          {isLoading && <p className="text-sm text-muted-foreground">Chargement…</p>}
-          {error && <p className="text-sm text-destructive">Impossible de charger les projets.</p>}
-          {data?.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              Aucun projet pour l'instant. Créez-en un ci-dessus.
-            </p>
-          )}
-          {data?.map((p) => (
-            <div
-              key={p.id}
-              className="group flex flex-col rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary"
-            >
-              <Link to="/projects/$projectId" params={{ projectId: p.id }} className="flex-1">
+        {err && (
+          <Alert variant="destructive" className="mt-4">
+            <AlertTitle>Erreur</AlertTitle>
+            <AlertDescription>{err}</AlertDescription>
+          </Alert>
+        )}
+
+        {error && (
+          <Alert variant="destructive" className="mt-4" role="alert">
+            <AlertTitle>Chargement impossible</AlertTitle>
+            <AlertDescription>
+              Impossible de charger les projets. Vérifiez votre connexion puis réessayez.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        <div className="mt-6 grid gap-3 sm:grid-cols-2" aria-live="polite" aria-busy={isLoading}>
+          {isLoading &&
+            Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="rounded-lg border border-border bg-card p-4">
                 <div className="flex items-center gap-2">
-                  <FolderOpen className="h-4 w-4 text-primary" />
+                  <Skeleton className="h-4 w-4 rounded" />
+                  <Skeleton className="h-5 w-1/2" />
+                </div>
+                <Skeleton className="mt-2 h-4 w-3/4" />
+                <div className="mt-3 flex gap-4">
+                  <Skeleton className="h-3 w-20" />
+                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              </div>
+            ))}
+
+          {!isLoading && !error && data?.length === 0 && (
+            <div className="col-span-full flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card/50 px-6 py-12 text-center">
+              <FolderOpen className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
+              <div>
+                <p className="font-display text-lg font-semibold">Aucun projet pour l'instant</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Créez votre premier projet avec le formulaire ci-dessus pour regrouper vos documents, analyses et rapports.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {data?.map((p) => (
+            <article
+              key={p.id}
+              className="group flex flex-col rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary focus-within:border-primary"
+            >
+              <Link
+                to="/projects/$projectId"
+                params={{ projectId: p.id }}
+                className="flex-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <div className="flex items-center gap-2">
+                  <FolderOpen className="h-4 w-4 text-primary" aria-hidden="true" />
                   <h2 className="font-display font-bold">{p.name}</h2>
                 </div>
                 {p.description && (
                   <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
                 )}
-                <div className="mt-3 flex gap-4 font-mono text-xs text-muted-foreground">
+                <div className="mt-3 flex flex-wrap gap-4 font-mono text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
-                    <FileText className="h-3.5 w-3.5" /> {p.documents?.[0]?.count ?? 0} documents
+                    <FileText className="h-3.5 w-3.5" aria-hidden="true" /> {p.documents?.[0]?.count ?? 0} documents
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <FileBarChart className="h-3.5 w-3.5" /> {p.reports?.[0]?.count ?? 0} rapports
+                    <FileBarChart className="h-3.5 w-3.5" aria-hidden="true" /> {p.reports?.[0]?.count ?? 0} rapports
                   </span>
                   <span>{new Date(p.created_at).toLocaleDateString("fr-FR")}</span>
                 </div>
               </Link>
               <button
+                type="button"
                 onClick={() => {
                   if (confirm(`Supprimer le projet « ${p.name} » et tous ses documents ?`))
                     remove.mutate(p.id);
                 }}
-                className="mt-3 inline-flex items-center gap-1 self-end text-xs text-muted-foreground hover:text-destructive"
+                disabled={remove.isPending}
+                aria-label={`Supprimer le projet ${p.name}`}
+                className="mt-3 inline-flex min-h-11 items-center gap-1 self-end rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               >
-                <Trash2 className="h-3.5 w-3.5" /> Supprimer
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Supprimer
               </button>
-            </div>
+            </article>
           ))}
         </div>
       </div>
