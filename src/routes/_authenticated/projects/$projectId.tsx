@@ -25,6 +25,7 @@ import {
   MessageSquare,
   FolderOpen,
   Plus,
+  GitCompareArrows,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppHeader } from "@/components/AppHeader";
@@ -142,6 +143,8 @@ function ProjectPage() {
   const [uploads, setUploads] = useState<{ name: string; error?: string }[]>([]);
   const [filter, setFilter] = useState("");
   const [preview, setPreview] = useState<{ doc: Doc; url?: string } | null>(null);
+  const [compareSelection, setCompareSelection] = useState<string[]>([]);
+  const [comparison, setComparison] = useState<{ left: { doc: Doc; url?: string }; right: { doc: Doc; url?: string } } | null>(null);
   const [viewReport, setViewReport] = useState<Report | null>(null);
   const [drag, setDrag] = useState(false);
   const [tab, setTab] = useState<"chat" | "reports" | "cahier-decharges" | "create-cahier">("chat");
@@ -273,6 +276,18 @@ function ProjectPage() {
       .createSignedUrl(d.storage_path, 600);
     if (error) return setNotice("Aperçu indisponible.");
     setPreview({ doc: d, url: page ? `${data.signedUrl}#page=${page}` : data.signedUrl });
+  }
+
+  async function compareSelectedDocuments() {
+    const pair = compareSelection.map((id) => docs.find((doc) => doc.id === id)).filter((doc): doc is Doc => Boolean(doc));
+    if (pair.length !== 2) return;
+    const previews = await Promise.all(pair.map(async (doc) => {
+      if (doc.extracted_text) return { doc };
+      const { data, error } = await supabase.storage.from("documents").createSignedUrl(doc.storage_path, 600);
+      if (error) throw error;
+      return { doc, url: data.signedUrl };
+    }));
+    setComparison({ left: previews[0], right: previews[1] });
   }
 
   function renderCitations(markdown: string, forPdf = false) {
@@ -604,6 +619,12 @@ function ProjectPage() {
             <span>{docs.length} document(s)</span>
             <span>{selected.length} lu(s) par l'IA</span>
           </div>
+          <div className="flex items-center justify-between px-3 pb-2">
+            <span className="text-xs text-muted-foreground">Sélection comparaison : {compareSelection.length}/2</span>
+            <Button size="sm" variant="outline" disabled={compareSelection.length !== 2} onClick={() => void compareSelectedDocuments().catch(() => setNotice("Comparaison indisponible."))}>
+              <GitCompareArrows className="mr-1.5 h-3.5 w-3.5" /> Comparer
+            </Button>
+          </div>
           <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-3">
             {docsQ.isLoading && (
               <li className="px-2 py-4 text-xs text-muted-foreground">Chargement…</li>
@@ -638,6 +659,19 @@ function ProjectPage() {
                     {d.kind} · {formatSize(d.size)}
                   </div>
                 </div>
+                <button
+                  aria-label={`${compareSelection.includes(d.id) ? "Retirer de" : "Ajouter à"} la comparaison : ${d.name}`}
+                  aria-pressed={compareSelection.includes(d.id)}
+                  onClick={() => setCompareSelection((current) => {
+                    if (current.includes(d.id)) return current.filter((id) => id !== d.id);
+                    if (current.length >= 2) return [current[1], d.id];
+                    return [...current, d.id];
+                  })}
+                  className={`rounded p-1 hover:bg-accent ${compareSelection.includes(d.id) ? "text-primary" : "text-muted-foreground"}`}
+                  title="Sélectionner pour comparer"
+                >
+                  <GitCompareArrows className="h-4 w-4" />
+                </button>
                 <button
                   aria-label="Aperçu"
                   onClick={() => openPreview(d)}
@@ -924,6 +958,30 @@ function ProjectPage() {
                 {preview.doc.extracted_text}
               </pre>
             )}
+          </div>
+        </ProjectDialog>
+      )}
+
+      {comparison && (
+        <ProjectDialog title="Comparer les documents" wide onClose={() => setComparison(null)}>
+          <div className="flex items-center justify-between border-b border-border p-3">
+            <h2 className="font-medium">Comparaison des documents</h2>
+            <Button variant="ghost" size="icon" aria-label="Fermer la comparaison" onClick={() => setComparison(null)} className="h-8 w-8">
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+          <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-3 md:grid-cols-2">
+            {[comparison.left, comparison.right].map(({ doc, url }) => (
+              <section key={doc.id} className="flex min-h-[40vh] min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
+                <header className="border-b border-border p-3">
+                  <h2 className="truncate text-sm font-semibold" title={doc.name}>{doc.name}</h2>
+                  <p className="mt-1 text-xs text-muted-foreground">{fmtDate(doc.created_at)} · {formatSize(doc.size)}</p>
+                </header>
+                <div className="min-h-0 flex-1 overflow-auto">
+                  {url && doc.mime.startsWith("image/") ? <img src={url} alt={doc.name} className="mx-auto max-h-[72vh]" /> : url ? <iframe title={`Aperçu de ${doc.name}`} src={url} className="h-[72vh] w-full" /> : <pre className="whitespace-pre-wrap p-3 font-mono text-xs">{doc.extracted_text}</pre>}
+                </div>
+              </section>
+            ))}
           </div>
         </ProjectDialog>
       )}
